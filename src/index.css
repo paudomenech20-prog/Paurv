@@ -1,0 +1,249 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #fbf6ee;
+  --bg-2: #f4ecdf;
+  --card: #fffdf9;
+  --card-2: #f8f1e7;
+  --ink: #2b2530;
+  --ink-2: #6f6676;
+  --ink-3: #a59cab;
+  --line: #ece2d4;
+  --sage: #9cc097;
+  --rose: #e7a9b4;
+  --lilac: #b9a3e3;
+  --blue: #94bce6;
+  --butter: #edcf7e;
+  --peach: #f2b28c;
+  --shadow: 0 1px 2px rgb(74 52 38 / 0.04), 0 8px 24px -12px rgb(74 52 38 / 0.18);
+  --shadow-lg: 0 2px 6px rgb(74 52 38 / 0.05), 0 24px 48px -20px rgb(74 52 38 / 0.28);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #17151a;
+  --bg-2: #1e1b21;
+  --card: #231f27;
+  --card-2: #2b2630;
+  --ink: #f4eff6;
+  --ink-2: #b3aab9;
+  --ink-3: #7c7383;
+  --line: #36303c;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-sage: var(--sage);
+  --color-rose: var(--rose);
+  --color-lilac: var(--lilac);
+  --color-blue: var(--blue);
+  --color-butter: var(--butter);
+  --color-peach: var(--peach);
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --shadow-soft: var(--shadow);
+  --shadow-lift: var(--shadow-lg);
+}
+
+@layer base {
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fons càlid amb taques de color molt suaus */
+.paurv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 40vmax at 100% -10%, color-mix(in srgb, var(--rose) 22%, transparent), transparent 60%),
+    radial-gradient(50vmax 40vmax at -10% 30%, color-mix(in srgb, var(--sage) 18%, transparent), transparent 60%),
+    radial-gradient(50vmax 40vmax at 90% 100%, color-mix(in srgb, var(--lilac) 16%, transparent), transparent 60%),
+    var(--bg);
+}
+.dark .paurv-backdrop {
+  opacity: 0.55;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* iOS: evita el zoom en enfocar camps (mínim 16px) */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--lilac) 80%, var(--ink));
+  outline-offset: 2px;
+}
+
+}
+
+.font-display {
+  font-variation-settings: 'opsz' 96;
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Animacions */
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.anim-pop {
+  animation: pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.anim-rise {
+  animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.anim-fade {
+  animation: fade-in 200ms ease-out both;
+}
+.anim-sheet {
+  animation: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (min-width: 768px) {
+  .anim-sheet {
+    animation: dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translate(-50%, 4px) scale(0.9); }
+  20% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -30px) scale(1); }
+}
+.anim-float {
+  animation: float-up 900ms ease-out forwards;
+}
+
+@keyframes confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+}
+.confetti-piece {
+  position: absolute;
+  width: 7px;
+  height: 10px;
+  border-radius: 2px;
+  animation: confetti 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.anim-check path {
+  stroke-dasharray: 24;
+  animation: check-draw 360ms ease-out both;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.anim-toast {
+  animation: toast-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ring-anim circle {
+  transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bar-anim {
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Selector de data/hora natiu més net */
+input[type='date'],
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 48px;
+}
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
