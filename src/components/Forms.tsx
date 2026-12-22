@@ -315,7 +315,7 @@ export const TaskForm = ({ open, onClose, task, defaultSubjectId }: {
           <textarea className={cx(inputCls, 'min-h-24 resize-y')} value={f.notes} onChange={(e) => upd('notes', e.target.value)} rows={3} />
         </Field>
 
-        {phases.length > 0 && (
+        {f.kind === 'tema' && phases.length > 0 && (
           <div>
             <span className="mb-2 block text-[13px] font-semibold text-ink-2">Fases d'estudi</span>
             <div className="flex flex-wrap gap-2">

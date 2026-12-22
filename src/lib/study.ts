@@ -49,7 +49,7 @@ export const daysSinceReview = (t: Task, now = new Date()) =>
  */
 export const reviewCandidates = (tasks: Task[], limit = 3, now = new Date()) =>
   tasks
-    .filter((t) => t.progress >= 50 && (daysSinceReview(t, now) ?? 999) >= 2)
+    .filter((t) => t.kind === 'tema' && t.progress >= 50 && (daysSinceReview(t, now) ?? 999) >= 2)
     .sort((a, b) => {
       const da = daysSinceReview(a, now) ?? 999;
       const db = daysSinceReview(b, now) ?? 999;

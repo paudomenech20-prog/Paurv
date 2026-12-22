@@ -61,9 +61,10 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
   const el = useRef<HTMLDivElement>(null);
 
   const done = task.progress >= 100;
+  const isTema = task.kind === 'tema';
   const status = statusOf(task.progress);
   const phaseDone = phases.filter((p) => task.phases[p.id]).length;
-  const suggestion = phaseSuggestion(task, phases);
+  const suggestion = task.kind === 'tema' ? phaseSuggestion(task, phases) : null;
   const set = (v: number) => actions.setProgress(task, v);
 
   useEffect(() => {
@@ -166,20 +167,28 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
 
         <div className="flex flex-wrap items-center justify-between gap-2 pr-1">
           <QuickButtons value={task.progress} color={color} onChange={set} />
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            className="inline-flex h-9 items-center gap-1 rounded-xl px-2.5 text-[13px] font-semibold text-ink-2 transition hover:bg-card-2"
-          >
-            Fases {phases.length > 0 && <span className="tabular-nums">{phaseDone}/{phases.length}</span>}
-            <ChevronDown size={16} className={cx('transition', open && 'rotate-180')} />
-          </button>
+          {(isTema || task.notes) && (
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              className="inline-flex h-9 items-center gap-1 rounded-xl px-2.5 text-[13px] font-semibold text-ink-2 transition hover:bg-card-2"
+            >
+              {isTema ? (
+                <>
+                  Fases {phases.length > 0 && <span className="tabular-nums">{phaseDone}/{phases.length}</span>}
+                </>
+              ) : (
+                'Notes'
+              )}
+              <ChevronDown size={16} className={cx('transition', open && 'rotate-180')} />
+            </button>
+          )}
         </div>
 
         {open && (
           <div className="anim-rise mt-2 pr-1.5">
-            {phases.length === 0 ? (
+            {isTema && (phases.length === 0 ? (
               <p className="text-sm text-ink-3">No hi ha fases definides. Les pots afegir a Configuració.</p>
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -206,9 +215,9 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
                   );
                 })}
               </div>
-            )}
+            ))}
 
-            {suggestion && (
+            {isTema && suggestion && (
               <button
                 type="button"
                 onClick={() => set(suggestion.pct)}
@@ -224,6 +233,7 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
               </button>
             )}
 
+            {isTema && (
             <div className="mt-3 flex items-center gap-2 rounded-2xl bg-card-2 px-3 py-2">
               <RotateCcw size={16} className="shrink-0 text-ink-3" />
               <span className="flex-1 text-sm text-ink-2" data-testid="review-label">
@@ -238,9 +248,10 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
                 He repassat avui
               </button>
             </div>
+            )}
 
             {task.notes && (
-              <div className="mt-3 whitespace-pre-wrap rounded-2xl bg-card-2 p-3 text-sm text-ink-2">
+              <div className="mt-3 first:mt-0 whitespace-pre-wrap rounded-2xl bg-card-2 p-3 text-sm text-ink-2">
                 <span className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink-3">Notes</span>
                 {task.notes}
               </div>

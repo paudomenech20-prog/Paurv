@@ -78,9 +78,9 @@ const sample = (): AppData => {
     ...emptyData(),
     subjects: [{ id: 's1', name: 'Biologia', color: '#9CC097', icon: 'dna', examDate: '2027-01-20', archived: false, order: 0, createdAt: '2026-12-01T00:00:00Z' }],
     tasks: [
-      { id: 't1', subjectId: 's1', title: 'Tema 1', progress: 80, priority: 'alta', dueDate: '2027-01-10', order: 0, createdAt: '2026-12-01T00:00:00Z', updatedAt: '', lastReviewedAt: '2027-01-01T10:00:00Z' },
-      { id: 't2', subjectId: 's1', title: 'Tema 2', progress: 60, priority: 'alta', dueDate: null, order: 1, createdAt: '2026-12-01T00:00:00Z', updatedAt: '' },
-      { id: 't3', subjectId: 's1', title: 'Tema 3', progress: 0, priority: 'alta', dueDate: null, order: 2, createdAt: '2026-12-01T00:00:00Z', updatedAt: '' },
+      { id: 't1', kind: 'tema', subjectId: 's1', title: 'Tema 1', progress: 80, priority: 'alta', dueDate: '2027-01-10', order: 0, createdAt: '2026-12-01T00:00:00Z', updatedAt: '', lastReviewedAt: '2027-01-01T10:00:00Z' },
+      { id: 't2', kind: 'tema', subjectId: 's1', title: 'Tema 2', progress: 60, priority: 'alta', dueDate: null, order: 1, createdAt: '2026-12-01T00:00:00Z', updatedAt: '' },
+      { id: 't3', kind: 'tema', subjectId: 's1', title: 'Tema 3', progress: 0, priority: 'alta', dueDate: null, order: 2, createdAt: '2026-12-01T00:00:00Z', updatedAt: '' },
     ],
     events: [{ id: 'e1', title: 'Estudi', type: 'estudi', date: '2027-01-05', time: '17:00', subjectId: 's1', taskIds: ['t2', 't3'] }],
   } as never);
