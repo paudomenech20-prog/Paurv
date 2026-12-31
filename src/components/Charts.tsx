@@ -23,9 +23,9 @@ export const BarChart = ({ data, color = 'var(--sage)', unit = '%', height = 150
           <g key={i}>
             <title>{d.title ?? `${d.label}: ${v.toFixed(1)}${unit}`}</title>
             <rect x={x} y={H - pad.b - (H - pad.t - pad.b)} width={bw} height={H - pad.t - pad.b} rx={Math.min(8, bw / 2)} fill="var(--card-2)" />
-            {h > 0 && <rect x={x} y={y} width={bw} height={Math.max(h, 3)} rx={Math.min(8, bw / 2)} fill={color} opacity={d.highlight ? 1 : 0.75} />}
+            {h > 0 && <rect className="bar-grow" style={{ animationDelay: `${i * 35}ms` }} x={x} y={y} width={bw} height={Math.max(h, 3)} rx={Math.min(8, bw / 2)} fill={color} opacity={d.highlight ? 1 : 0.75} />}
             {d.highlight && v > 0 && (
-              <text x={x + bw / 2} y={y - 5} textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--ink)">
+              <text className="area-fade" x={x + bw / 2} y={y - 5} textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--ink)">
                 +{v < 10 ? v.toFixed(1).replace('.', ',') : Math.round(v)}
               </text>
             )}
@@ -75,9 +75,9 @@ export const LineChart = ({ data, color = '#A78BD8', height = 150 }: { data: Poi
           </text>
         </g>
       ))}
-      <path d={area} fill={`url(#a${id})`} />
-      <path d={line} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={x(last.i)} cy={y(last.value)} r="5" fill="var(--card)" stroke={color} strokeWidth="3" />
+      <path className="area-fade" d={area} fill={`url(#a${id})`} />
+      <path className="line-draw" pathLength={1} style={{ ['--len' as string]: 1 }} d={line} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle className="area-fade" cx={x(last.i)} cy={y(last.value)} r="5" fill="var(--card)" stroke={color} strokeWidth="3" />
       {data.map((d, i) =>
         i % showEvery === 0 || i === data.length - 1 ? (
           <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--ink-3)">

@@ -9,7 +9,7 @@ import {
 import { currentStudyDay } from '../lib/study';
 import { NEUTRAL_COLOR } from '../lib/catalog';
 import { PageHeader } from '../components/Layout';
-import { Card, cx, deep, EmptyState, IconButton, Segmented, soft, SubjectIcon } from '../components/ui';
+import { Card, cx, deep, EmptyState, IconButton, Segmented, soft, SubjectIcon, glassBg, tint, CountUp } from '../components/ui';
 import { BarChart, LineChart } from '../components/Charts';
 
 type Period = 'dia' | 'setmana' | 'mes';
@@ -125,10 +125,10 @@ export const ActivityPage = () => {
         </IconButton>
       </div>
 
-      <Card className="mt-4 overflow-hidden p-5" style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--sage) 34%, var(--card)), color-mix(in srgb, var(--blue) 22%, var(--card)))' }}>
+      <Card className="mt-4 overflow-hidden p-5" style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--sage) 40%, transparent), color-mix(in srgb, var(--blue) 26%, transparent)), var(--glass)' }}>
         <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-2">Progrés aconseguit</p>
         <p className="mt-1 font-display text-[52px] font-extrabold leading-none tracking-tight" data-testid="period-gain">
-          {fmtGain(sum.globalGain)}
+          <CountUp value={sum.globalGain} format={(n) => fmtGain(n)} />
         </p>
         <p className="mt-1 text-sm font-medium text-ink-2">al progrés global dels estudis</p>
         <p className="mt-4 flex items-start gap-2 rounded-2xl bg-card/70 px-4 py-3 text-[15px] font-medium">
@@ -138,15 +138,15 @@ export const ActivityPage = () => {
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { v: fmtGain(sum.points, ' pp'), l: 'punts percentuals sumats en tasques', c: 'var(--lilac)' },
-          { v: sum.worked, l: sum.worked === 1 ? 'tasca treballada' : 'tasques treballades', c: 'var(--blue)' },
-          { v: sum.completed.length, l: sum.completed.length === 1 ? 'tasca finalitzada' : 'tasques finalitzades', c: 'var(--sage)' },
+          { v: sum.points, f: (n: number) => fmtGain(n, ' pp'), l: 'punts percentuals sumats en tasques', c: 'var(--lilac)' },
+          { v: sum.worked, f: undefined, l: sum.worked === 1 ? 'tasca treballada' : 'tasques treballades', c: 'var(--blue)' },
+          { v: sum.completed.length, f: undefined, l: sum.completed.length === 1 ? 'tasca finalitzada' : 'tasques finalitzades', c: 'var(--sage)' },
           period === 'dia'
-            ? { v: sum.bySubject.length, l: sum.bySubject.length === 1 ? 'assignatura' : 'assignatures', c: 'var(--rose)' }
-            : { v: sum.activeDays, l: sum.activeDays === 1 ? 'dia amb progrés' : 'dies amb progrés', c: 'var(--rose)' },
+            ? { v: sum.bySubject.length, f: undefined, l: sum.bySubject.length === 1 ? 'assignatura' : 'assignatures', c: 'var(--rose)' }
+            : { v: sum.activeDays, f: undefined, l: sum.activeDays === 1 ? 'dia amb progrés' : 'dies amb progrés', c: 'var(--rose)' },
         ].map((x) => (
-          <Card key={x.l} className="p-4" style={{ background: soft(x.c, 26) }}>
-            <p className="font-display text-[28px] font-extrabold leading-none">{x.v}</p>
+          <Card key={x.l} className="p-4" style={{ background: glassBg(tint(x.c, 30), tint(x.c, 14)) }}>
+            <p className="font-display text-[28px] font-extrabold leading-none"><CountUp value={x.v} format={x.f} /></p>
             <p className="mt-1.5 text-[12.5px] font-semibold leading-snug text-ink-2">{x.l}</p>
           </Card>
         ))}

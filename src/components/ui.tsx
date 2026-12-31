@@ -8,6 +8,10 @@ import { iconFor } from '../lib/catalog';
 
 // ───────────── Colors ─────────────
 export const soft = (hex: string, pct = 22) => `color-mix(in srgb, ${hex} ${pct}%, var(--card))`;
+/** Tint translúcid per a superfícies de cristall */
+export const tint = (hex: string, pct = 30) => `color-mix(in srgb, ${hex} ${pct}%, transparent)`;
+export const glassBg = (a: string, b: string, angle = 150) => `linear-gradient(${angle}deg, ${a}, ${b}), var(--glass)`;
+
 export const deep = (hex: string) => `color-mix(in srgb, ${hex} 52%, var(--ink))`;
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -56,6 +60,52 @@ export const IconButton = ({
   </button>
 );
 
+// ───────────── Números que compten ─────────────
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** Anima un número des del valor anterior (o 0 la primera vegada) fins al nou */
+export const useCountUp = (target: number, duration = 850) => {
+  const [v, setV] = useState(() => (reducedMotion() ? target : 0));
+  const cur = useRef(v);
+  useEffect(() => {
+    if (reducedMotion() || !Number.isFinite(target)) {
+      cur.current = target;
+      setV(target);
+      return;
+    }
+    const from = cur.current;
+    if (from === target) return;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - start) / duration);
+      const e = 1 - Math.pow(1 - k, 3);
+      const val = from + (target - from) * e;
+      cur.current = val;
+      setV(val);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  return v;
+};
+
+export const CountUp = ({ value, format = (n) => String(Math.round(n)) }: { value: number; format?: (n: number) => string }) => {
+  const v = useCountUp(value);
+  return <>{format(Math.abs(v - value) < 1e-6 ? value : v)}</>;
+};
+
+/** Cert després del primer fotograma: permet animar barres i anells des de 0 */
+export const useMounted = () => {
+  const [m, setM] = useState(false);
+  useEffect(() => {
+    const r = requestAnimationFrame(() => setM(true));
+    return () => cancelAnimationFrame(r);
+  }, []);
+  return m;
+};
+
 // ───────────── Progrés ─────────────
 export const ProgressRing = ({
   value,
@@ -75,9 +125,10 @@ export const ProgressRing = ({
   gradient?: [string, string, string?];
 }) => {
   const id = useId().replace(/:/g, '');
+  const mounted = useMounted();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(100, value));
+  const v = mounted ? Math.max(0, Math.min(100, value)) : 0;
   return (
     <div className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="ring-anim -rotate-90" aria-hidden>
@@ -111,11 +162,14 @@ export const ProgressRing = ({
 
 export const ProgressBar = ({ value, color = 'var(--sage)', height = 8, className }: {
   value: number; color?: string; height?: number; className?: string;
-}) => (
-  <div className={cx('w-full overflow-hidden rounded-full bg-line', className)} style={{ height }}>
-    <div className="bar-anim h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} />
-  </div>
-);
+}) => {
+  const mounted = useMounted();
+  return (
+    <div className={cx('w-full overflow-hidden rounded-full bg-line', className)} style={{ height }}>
+      <div className="bar-anim h-full rounded-full" style={{ width: `${mounted ? Math.max(0, Math.min(100, value)) : 0}%`, background: color }} />
+    </div>
+  );
+};
 
 // ───────────── Icona d'assignatura ─────────────
 export const SubjectIcon = ({ icon, color, size = 44, className }: { icon: string; color: string; size?: number; className?: string }) => {
@@ -167,7 +221,7 @@ export const Sheet = ({
       <div className="anim-fade absolute inset-0 bg-[#2b2530]/35 backdrop-blur-[2px]" onClick={onClose} />
       <div
         className={cx(
-          'anim-sheet relative flex max-h-[92dvh] w-full flex-col rounded-t-[28px] bg-card shadow-lift md:rounded-[28px]',
+          'anim-sheet glass-strong relative flex max-h-[92dvh] w-full flex-col rounded-t-[28px] md:rounded-[28px]',
           wide ? 'md:max-w-2xl' : 'md:max-w-lg',
         )}
       >
@@ -245,8 +299,8 @@ export const Card = ({ className, children, style, onClick }: {
 );
 
 export const SectionTitle = ({ children, action }: { children: ReactNode; action?: ReactNode }) => (
-  <div className="mb-3 mt-8 flex items-end justify-between gap-3 px-1">
-    <h2 className="font-display text-[22px] font-bold tracking-tight">{children}</h2>
+  <div className="mb-3 mt-11 flex items-end justify-between gap-3 px-1">
+    <h2 className="font-display text-[20px] font-bold tracking-tight">{children}</h2>
     {action}
   </div>
 );
@@ -280,7 +334,7 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
         createPortal(
           <div className="fixed inset-0 z-[60] flex items-center justify-center p-6" role="alertdialog" aria-modal="true">
             <div className="anim-fade absolute inset-0 bg-[#2b2530]/40" onClick={() => close(false)} />
-            <div className="anim-sheet relative w-full max-w-sm rounded-[28px] bg-card p-6 shadow-lift" style={{ animationName: 'dialog-in' }}>
+            <div className="anim-sheet glass-strong relative w-full max-w-sm rounded-[28px] p-6" style={{ animationName: 'dialog-in' }}>
               <h2 className="font-display text-xl font-bold tracking-tight">{state.title}</h2>
               {state.message && <div className="mt-2 text-[15px] leading-relaxed text-ink-2">{state.message}</div>}
               <div className="mt-6 flex gap-3">
@@ -400,8 +454,8 @@ export const Toggle = ({ checked, onChange, label, hint }: { checked: boolean; o
       <span className="block text-[15px] font-semibold">{label}</span>
       {hint && <span className="block text-[13px] text-ink-2">{hint}</span>}
     </span>
-    <span className={cx('relative h-[30px] w-[50px] shrink-0 rounded-full transition', checked ? 'bg-[#7FAE78]' : 'bg-line')}>
-      <span className={cx('absolute top-[3px] h-6 w-6 rounded-full bg-white shadow transition-all', checked ? 'left-[23px]' : 'left-[3px]')} />
+    <span className={cx('relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors duration-300', checked ? 'bg-[#7FAE78]' : 'bg-line')}>
+      <span className={cx('absolute top-[3px] h-6 w-6 rounded-full bg-white shadow transition-all duration-300 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)] active:w-7', checked ? 'left-[23px]' : 'left-[3px]')} />
     </span>
   </button>
 );

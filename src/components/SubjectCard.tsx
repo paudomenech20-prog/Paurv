@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Subject, Task } from '../types';
 import { daysUntil } from '../lib/dates';
 import { countByStatus, fmtPct, progressOf } from '../lib/progress';
-import { deep, ProgressRing, soft, SubjectIcon } from './ui';
+import { deep, ProgressRing, soft, SubjectIcon, glassBg, tint, CountUp } from './ui';
 
 export const SubjectCard = ({ subject, tasks }: { subject: Subject; tasks: Task[] }) => {
   const own = tasks.filter((t) => t.subjectId === subject.id);
@@ -12,16 +12,27 @@ export const SubjectCard = ({ subject, tasks }: { subject: Subject; tasks: Task[
   return (
     <Link
       to={`/assignatures/${subject.id}`}
-      className="group relative flex min-h-[172px] flex-col overflow-hidden rounded-[26px] p-4 shadow-soft transition active:scale-[0.98] hover:shadow-lift"
-      style={{ background: `linear-gradient(160deg, ${soft(subject.color, 42)}, ${soft(subject.color, 18)})` }}
+      className="glass-tint tilt group relative flex min-h-[172px] flex-col overflow-hidden rounded-[26px] p-4 hover:shadow-lift"
+      style={{ background: glassBg(tint(subject.color, 46), tint(subject.color, 14), 160) }}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+        e.currentTarget.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 8}deg`);
+      }}
+      onPointerDown={(e) => e.currentTarget.style.setProperty('--ts', '0.97')}
+      onPointerUp={(e) => e.currentTarget.style.setProperty('--ts', '1')}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.setProperty('--rx', '0deg');
+        e.currentTarget.style.setProperty('--ry', '0deg');
+        e.currentTarget.style.setProperty('--ts', '1');
+      }}
       data-testid="subject-card"
     >
-      <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-50" style={{ background: soft(subject.color, 60) }} />
       <div className="relative flex items-start justify-between">
         <SubjectIcon icon={subject.icon} color={subject.color} size={42} className="bg-card/80!" />
         <ProgressRing value={p} size={48} stroke={6} color={deep(subject.color)} track={soft(subject.color, 55)}>
           <span className="text-[11px] font-extrabold" style={{ color: deep(subject.color) }}>
-            {Math.round(p)}%
+            <CountUp value={p} format={(n) => `${Math.round(n)}%`} />
           </span>
         </ProgressRing>
       </div>

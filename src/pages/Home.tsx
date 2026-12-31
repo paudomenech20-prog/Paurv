@@ -8,7 +8,7 @@ import { todayBounds } from '../lib/study';
 import { PaceCard, TodayPlan } from '../components/StudyWidgets';
 import { buildAgenda, upcoming } from '../lib/agenda';
 import { PRIORITY_RANK } from '../lib/catalog';
-import { Button, Card, EmptyState, ProgressRing, SectionTitle } from '../components/ui';
+import { Button, Card, EmptyState, ProgressRing, SectionTitle, CountUp } from '../components/ui';
 import { SubjectForm, TaskForm } from '../components/Forms';
 import { TaskCard } from '../components/TaskCard';
 import { SubjectCard } from '../components/SubjectCard';
@@ -114,79 +114,46 @@ export const Home = () => {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_1fr]">
-        {/* Progrés global */}
-        <Card className="relative overflow-hidden p-5 sm:p-6" style={{ background: 'linear-gradient(140deg, color-mix(in srgb, var(--lilac) 30%, var(--card)), color-mix(in srgb, var(--rose) 26%, var(--card)) 55%, color-mix(in srgb, var(--butter) 24%, var(--card)))' }}>
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-2">Progrés global</p>
-          <div className="mt-3 flex items-center gap-5">
-            <ProgressRing value={global} size={132} stroke={14} track="color-mix(in srgb, var(--card) 70%, transparent)" gradient={['#E7A9B4', '#B9A3E3', '#9CC097']}>
-              <span className="font-display text-[34px] font-extrabold tracking-tight" data-testid="global-progress">
-                {fmtPct(global)}
+      {/* Element principal: el progrés global */}
+      <section className="glass-tint relative overflow-hidden rounded-[32px] px-6 pb-6 pt-7 sm:px-8 sm:pt-8" style={{ background: 'linear-gradient(150deg, color-mix(in srgb, var(--lilac) 34%, transparent), color-mix(in srgb, var(--rose) 24%, transparent) 60%, color-mix(in srgb, var(--butter) 22%, transparent)), var(--glass)' }}>
+        <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:gap-8 sm:text-left">
+          <ProgressRing value={global} size={176} stroke={16} track="color-mix(in srgb, var(--card) 72%, transparent)" gradient={['#E7A9B4', '#B9A3E3', '#9CC097']}>
+            <span className="flex flex-col items-center">
+              <span className="font-display text-[46px] font-extrabold leading-none tracking-tight" data-testid="global-progress">
+                <CountUp value={global} format={(n) => fmtPct(n)} />
               </span>
-            </ProgressRing>
-            <div className="min-w-0 space-y-3">
-              <div>
-                <p className="font-display text-2xl font-extrabold leading-none">{fmtPct(global)}</p>
-                <p className="text-sm font-medium text-ink-2">de la feina completada</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-extrabold leading-none text-ink-2">{fmtPct(100 - global)}</p>
-                <p className="text-sm font-medium text-ink-2">pendent</p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-5 flex items-center gap-2 rounded-2xl bg-card/70 px-4 py-3 backdrop-blur">
-            <Sparkles size={18} className="shrink-0 text-[#C99A2E]" />
-            <p className="text-[15px] font-medium">
+              <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-2">completat</span>
+            </span>
+          </ProgressRing>
+          <div className="min-w-0">
+            <p className="font-display text-[22px] font-bold leading-tight tracking-tight sm:text-[26px]">
               {sum.points > 0 ? (
                 <>
-                  Avui has sumat <b className="font-extrabold">{fmtGain(sum.globalGain)}</b> al progrés global. Cada pas compta!
+                  Avui has sumat <span className="text-[#5E8F57] dark:text-sage" data-testid="today-gain"><CountUp value={sum.globalGain} format={(n) => fmtGain(n)} /></span>
                 </>
               ) : (
-                'Qualsevol petit avenç d\u2019avui comptarà. Comença per un 5%.'
+                <>
+                  Avui encara cap avenç<span className="sr-only" data-testid="today-gain">{fmtGain(sum.globalGain)}</span>
+                </>
               )}
             </p>
-          </div>
-        </Card>
-
-        {/* Avui i estats */}
-        <div className="grid gap-4">
-          <Card className="p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-ink-2">Avui</p>
-              <Link to="/activitat" className="inline-flex min-h-9 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-ink-2 hover:bg-card-2">
-                Activitat <ArrowRight size={15} />
-              </Link>
-            </div>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              <div>
-                <p className="font-display text-[28px] font-extrabold leading-none text-[#5E8F57] dark:text-sage" data-testid="today-gain">{fmtGain(sum.globalGain)}</p>
-                <p className="mt-1 text-xs font-medium text-ink-2">progrés global</p>
-              </div>
-              <div>
-                <p className="font-display text-[28px] font-extrabold leading-none">{sum.worked}</p>
-                <p className="mt-1 text-xs font-medium text-ink-2">tasques treballades</p>
-              </div>
-              <div>
-                <p className="font-display text-[28px] font-extrabold leading-none">{sum.completed.length}</p>
-                <p className="mt-1 text-xs font-medium text-ink-2">finalitzades</p>
-              </div>
-            </div>
-          </Card>
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              { n: counts.completada, l: 'Completades', c: 'var(--sage)' },
-              { n: counts.proces, l: 'En procés', c: 'var(--butter)' },
-              { n: counts.pendent, l: 'Pendents', c: 'var(--rose)' },
-            ].map((x) => (
-              <Card key={x.l} className="p-4" style={{ background: `color-mix(in srgb, ${x.c} 26%, var(--card))` }}>
-                <p className="font-display text-[30px] font-extrabold leading-none">{x.n}</p>
-                <p className="mt-1.5 text-[12.5px] font-semibold text-ink-2">{x.l}</p>
-              </Card>
-            ))}
+            <p className="mt-1.5 text-[15px] text-ink-2">
+              {sum.points > 0 ? 'Cada petit progrés compta.' : 'Un 5% ja és un bon començament.'} Queda un {fmtPct(100 - global)}.
+            </p>
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Resum secundari, discret */}
+      <Link to="/activitat" className="glass mt-3 flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-[14px] text-ink-2 transition hover:bg-card/60">
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span><b className="font-bold text-ink"><CountUp value={counts.completada} /></b> completades</span>
+          <span><b className="font-bold text-ink"><CountUp value={counts.proces} /></b> en procés</span>
+          <span><b className="font-bold text-ink"><CountUp value={counts.pendent} /></b> pendents</span>
+          {sum.worked > 0 && <span><b className="font-bold text-ink">{sum.worked}</b> treballades avui</span>}
+        </span>
+        <ArrowRight size={16} className="shrink-0" />
+      </Link>
 
       <TodayPlan />
       <PaceCard />
@@ -263,7 +230,7 @@ export const Home = () => {
           onClick={() => setCreating(true)}
           aria-label="Nova tasca"
           className="fixed right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-bg shadow-lift transition active:scale-90 sm:hidden"
-          style={{ bottom: 'calc(env(safe-area-inset-bottom) + 80px)' }}
+          style={{ bottom: 'calc(env(safe-area-inset-bottom) + 92px)' }}
         >
           <Plus size={26} />
         </button>

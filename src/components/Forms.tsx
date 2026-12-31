@@ -331,7 +331,7 @@ export const TaskForm = ({ open, onClose, task, defaultSubjectId }: {
                     className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition"
                     style={on ? { background: soft(color, 32), borderColor: 'transparent', color: deep(color) } : { borderColor: 'var(--line)', color: 'var(--ink-2)' }}
                   >
-                    {on && <Check size={14} strokeWidth={3} />}
+                    {on && <Check size={14} strokeWidth={3} className="check-pop" />}
                     {p.name}
                   </button>
                 );

@@ -90,9 +90,9 @@ export const TodayPlan = () => {
   const empty = sessions.length === 0 && soon.length === 0 && reviews.length === 0;
 
   return (
-    <section className="mt-8">
+    <section className="mt-11">
       <div className="mb-3 flex items-end justify-between gap-3 px-1">
-        <h2 className="font-display text-[22px] font-bold tracking-tight">Avui toca</h2>
+        <h2 className="font-display text-[20px] font-bold tracking-tight">Avui toca</h2>
         <button type="button" onClick={() => setPlan(true)} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-ink-2 hover:bg-card-2">
           <CalendarPlus size={16} /> Planifica
         </button>
@@ -206,8 +206,8 @@ export const PaceCard = () => {
   );
   if (!showPace || paces.length === 0) return null;
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 px-1 font-display text-[22px] font-bold tracking-tight">Ritme per als exàmens</h2>
+    <section className="mt-11">
+      <h2 className="mb-3 px-1 font-display text-[20px] font-bold tracking-tight">Ritme per als exàmens</h2>
       <Card className="divide-y divide-line px-4">
         {paces.map((p) => (
           <Link key={p.subject.id} to={`/assignatures/${p.subject.id}`} className="block py-3">

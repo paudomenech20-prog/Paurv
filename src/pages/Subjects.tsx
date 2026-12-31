@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Archive, ArchiveRestore, ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useStore } from '../store/store';
 import { countByStatus, fmtPct, progressOf } from '../lib/progress';
-import { Button, cx, deep, EmptyState, IconButton, ProgressBar, SubjectIcon, useConfirm, useToast } from '../components/ui';
+import { Button, cx, deep, EmptyState, IconButton, ProgressBar, SubjectIcon, useConfirm, useToast, CountUp } from '../components/ui';
 import { PageHeader } from '../components/Layout';
 import { SubjectForm } from '../components/Forms';
 import { SortableList } from '../components/Sortable';
@@ -60,7 +60,7 @@ export const Subjects = () => {
             <div className="flex items-baseline justify-between gap-2">
               <p className="truncate font-display text-lg font-bold tracking-tight">{s.name}</p>
               <p className="shrink-0 font-display text-lg font-extrabold" style={{ color: deep(s.color) }}>
-                {fmtPct(p)}
+                <CountUp value={p} format={(n) => fmtPct(n)} />
               </p>
             </div>
             <ProgressBar value={p} color={s.color} className="mt-1.5" />

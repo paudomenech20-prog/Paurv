@@ -32,7 +32,7 @@ export const Menu = ({ items, label = 'Més opcions', className }: { items: Menu
         <MoreHorizontal size={20} />
       </IconButton>
       {open && (
-        <div role="menu" className="anim-rise absolute right-0 top-11 z-30 min-w-[190px] overflow-hidden rounded-2xl border border-line bg-card p-1.5 shadow-lift">
+        <div role="menu" className="anim-rise absolute right-0 top-11 z-30 min-w-[190px] overflow-hidden glass-strong rounded-2xl p-1.5">
           {items.map((it) => (
             <button
               key={it.label}

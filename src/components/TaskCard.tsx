@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CalendarClock, Check, ChevronDown, Copy, GripVertical, Pencil, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import type { Subject, Task } from '../types';
 import { useStore } from '../store/store';
-import { NEUTRAL_COLOR, PRIORITY_COLOR, PRIORITY_LABEL, SIZE_LABEL } from '../lib/catalog';
+import { NEUTRAL_COLOR, PRIORITY_COLOR, SIZE_LABEL } from '../lib/catalog';
 import { daysUntil, formatDayMonth } from '../lib/dates';
 import { statusOf } from '../lib/progress';
 import { phaseSuggestion, reviewLabel } from '../lib/study';
@@ -78,6 +78,17 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
     prev.current = task.progress;
   }, [task.progress]);
 
+  // Reacció visual a cada canvi de progrés
+  const [bump, setBump] = useState(0);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    setBump((b) => b + 1);
+  }, [task.progress]);
+
   useEffect(() => {
     if (highlight) el.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [highlight]);
@@ -95,8 +106,12 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
   return (
     <div
       ref={el}
-      className={cx('relative rounded-[24px] bg-card p-3.5 pr-2 shadow-soft transition', highlight && 'ring-2 ring-offset-2 ring-offset-bg')}
-      style={highlight ? ({ ['--tw-ring-color' as string]: color } as React.CSSProperties) : undefined}
+      className={cx(
+        'relative rounded-[24px] bg-card p-4 pr-2.5 shadow-soft transition',
+        highlight && 'ring-2 ring-offset-2 ring-offset-bg',
+        bump > 0 && (bump % 2 ? 'card-bump' : 'card-bump-b'),
+      )}
+      style={{ ['--bump' as string]: color, ...(highlight ? { ['--tw-ring-color' as string]: color } : {}) } as React.CSSProperties}
       data-testid="task-card"
     >
       <div className="flex items-start gap-2.5">
@@ -132,16 +147,18 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
                     {subject.name}
                   </span>
                 )}
-                <span className="rounded-full bg-card-2 px-2 py-0.5 text-xs font-semibold capitalize text-ink-2">{task.kind}</span>
+                {task.kind === 'tasca' && <span className="rounded-full bg-card-2 px-2 py-0.5 text-xs font-semibold text-ink-2">Tasca</span>}
                 {task.size !== 'mitjana' && (
                   <span className="rounded-full bg-card-2 px-2 py-0.5 text-xs font-semibold text-ink-2" title="Mida dins de la mitjana">
                     {SIZE_LABEL[task.size]}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 rounded-full bg-card-2 px-2 py-0.5 text-xs font-semibold text-ink-2" title={`Prioritat ${PRIORITY_LABEL[task.priority].toLowerCase()}`}>
-                  <span className="h-2 w-2 rounded-full" style={{ background: PRIORITY_COLOR[task.priority] }} />
-                  {PRIORITY_LABEL[task.priority]}
-                </span>
+                {task.priority === 'alta' && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-card-2 px-2 py-0.5 text-xs font-semibold text-ink-2">
+                    <span className="h-2 w-2 rounded-full" style={{ background: PRIORITY_COLOR.alta }} />
+                    Prioritat alta
+                  </span>
+                )}
                 {task.dueDate && <DueChip date={task.dueDate} done={done} />}
               </div>
             </div>
@@ -208,7 +225,7 @@ export const TaskCard = memo(function TaskCard({ task, subject, showSubject, onE
                         className="flex h-5 w-5 items-center justify-center rounded-md border-2"
                         style={on ? { background: color, borderColor: color, color: '#fff' } : { borderColor: 'var(--ink-3)' }}
                       >
-                        {on && <Check size={13} strokeWidth={3.5} />}
+                        {on && <Check size={13} strokeWidth={3.5} className="check-pop" />}
                       </span>
                       {p.name}
                     </button>

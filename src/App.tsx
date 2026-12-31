@@ -4,7 +4,7 @@ import { useStore } from './store/store';
 import { requestPersistence } from './lib/storage';
 import { syncReminders } from './lib/push';
 import { getData } from './store/store';
-import { Layout } from './components/Layout';
+import { Backdrop, Layout } from './components/Layout';
 import { ConfirmProvider, ToastProvider } from './components/ui';
 import { Home } from './pages/Home';
 import { Subjects } from './pages/Subjects';
@@ -69,7 +69,7 @@ const usePushSync = (ready: boolean) => {
 
 const Splash = () => (
   <div className="flex min-h-dvh items-center justify-center">
-    <div className="paurv-backdrop" />
+    <Backdrop />
     <img src="./favicon.svg" alt="PAURV" width={72} height={72} className="animate-pulse rounded-[20px] shadow-soft" />
   </div>
 );

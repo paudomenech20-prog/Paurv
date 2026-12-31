@@ -9,7 +9,7 @@ import {
 } from '../lib/dates';
 import { NEUTRAL_COLOR } from '../lib/catalog';
 import { PageHeader } from '../components/Layout';
-import { Button, Card, cx, deep, IconButton, Segmented, soft } from '../components/ui';
+import { Button, Card, cx, deep, IconButton, Segmented, glassBg, tint } from '../components/ui';
 import { AgendaRow } from '../components/AgendaRow';
 import { EventForm } from '../components/Forms';
 import type { StudyEvent } from '../types';
@@ -65,7 +65,7 @@ export const Calendar = () => {
             const n = daysUntil(e.date);
             const c = colorOf(e.subjectId);
             return (
-              <div key={e.id} className="w-[46%] min-w-[150px] max-w-[220px] shrink-0 snap-start rounded-[24px] p-4 shadow-soft" style={{ background: soft(c, 40) }} data-testid="exam-countdown">
+              <div key={e.id} className="glass-tint w-[46%] min-w-[150px] max-w-[220px] shrink-0 snap-start rounded-[24px] p-4" style={{ background: glassBg(tint(c, 48), tint(c, 22)) }} data-testid="exam-countdown">
                 <GraduationCap size={18} style={{ color: deep(c) }} />
                 <p className="mt-2 font-display text-[40px] font-extrabold leading-none" style={{ color: deep(c) }}>
                   {n === 0 ? 'Avui' : n}

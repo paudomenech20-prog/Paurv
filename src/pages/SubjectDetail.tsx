@@ -6,7 +6,7 @@ import { countByStatus, fmtPct, progressOf, statusOf } from '../lib/progress';
 import { daysUntil, formatDayMonth } from '../lib/dates';
 import { PRIORITY_RANK } from '../lib/catalog';
 import type { Priority, Task, TaskStatus } from '../types';
-import { Button, Card, cx, deep, EmptyState, inputCls, ProgressRing, soft, SubjectIcon, useConfirm, useToast } from '../components/ui';
+import { Button, Card, cx, deep, EmptyState, inputCls, ProgressRing, soft, SubjectIcon, useConfirm, useToast, glassBg, tint, CountUp } from '../components/ui';
 import { SubjectForm, TaskForm } from '../components/Forms';
 import { DragHandle, TaskCard } from '../components/TaskCard';
 import { SortableList } from '../components/Sortable';
@@ -44,6 +44,7 @@ export const SubjectDetail = () => {
   const [filter, setFilter] = useState<Filter>('totes');
   const [prio, setPrio] = useState<'totes' | Priority>('totes');
   const [sort, setSort] = useState<Sort>('manual');
+  const [showFilters, setShowFilters] = useState(false);
   const [taskForm, setTaskForm] = useState<{ open: boolean; task: Task | null }>({ open: false, task: null });
   const [editSubject, setEditSubject] = useState(false);
 
@@ -130,9 +131,8 @@ export const SubjectDetail = () => {
 
       <Card
         className="relative mt-2 overflow-hidden p-5 sm:p-6"
-        style={{ background: `linear-gradient(150deg, ${soft(subject.color, 55)}, ${soft(subject.color, 20)} 70%)` }}
+        style={{ background: glassBg(tint(subject.color, 56), tint(subject.color, 18)) }}
       >
-        <div className="absolute -right-10 -top-12 h-44 w-44 rounded-full opacity-60" style={{ background: soft(subject.color, 70) }} />
         <div className="relative flex items-center gap-4">
           <div className="min-w-0 flex-1">
             <SubjectIcon icon={subject.icon} color={subject.color} size={46} className="bg-card/80!" />
@@ -143,16 +143,13 @@ export const SubjectDetail = () => {
           </div>
           <ProgressRing value={p} size={112} stroke={12} color={deep(subject.color)} track={soft(subject.color, 75)}>
             <span className="font-display text-[26px] font-extrabold" style={{ color: deep(subject.color) }} data-testid="subject-progress">
-              {fmtPct(p)}
+              <CountUp value={p} format={(n) => fmtPct(n)} />
             </span>
           </ProgressRing>
         </div>
         <div className="relative mt-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-card/80 px-3 py-1 text-[13px] font-semibold">
-            <b>{fmtPct(p)}</b> completat · <b>{fmtPct(100 - p)}</b> pendent
-          </span>
-          <span className="rounded-full bg-card/80 px-3 py-1 text-[13px] font-semibold">
-            {c.completada}/{tasks.length} completades
+          <span className="py-1 pr-1 text-[13.5px] font-medium text-ink-2">
+            {c.completada}/{tasks.length} completades · queda un {fmtPct(100 - p)}
           </span>
           {subject.examDate ? (
             <button type="button" onClick={() => setEditSubject(true)} className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1 text-[13px] font-bold" style={{ color: deep(subject.color) }}>
@@ -176,8 +173,8 @@ export const SubjectDetail = () => {
           )}
         </div>
         {pace && (
-          <div className="relative mt-3 rounded-2xl bg-card/80 px-3.5 py-3">
-            <PaceLine pace={pace} />
+          <div className="relative mt-3 border-t border-[color-mix(in_srgb,var(--ink)_8%,transparent)] pt-3">
+            <PaceLine pace={pace} compact />
           </div>
         )}
       </Card>
@@ -226,8 +223,17 @@ export const SubjectDetail = () => {
             {f.value !== 'totes' && <span className="ml-1.5 opacity-60">{c[f.value]}</span>}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setShowFilters((v) => !v)}
+          aria-expanded={showFilters}
+          className={cx('min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition', showFilters || prio !== 'totes' || sort !== 'manual' ? 'bg-ink text-bg' : 'text-ink-2')}
+        >
+          Més filtres
+        </button>
       </div>
-      <div className="mt-2 flex gap-2">
+      {showFilters && (
+      <div className="anim-rise mt-2 flex gap-2">
         <select aria-label="Filtra per prioritat" className={cx(inputCls, 'min-h-11 min-w-0 flex-1 bg-card py-2 font-semibold')} value={prio} onChange={(e) => setPrio(e.target.value as typeof prio)}>
           <option value="totes">Totes les prioritats</option>
           <option value="alta">Alta</option>
@@ -241,6 +247,7 @@ export const SubjectDetail = () => {
           <option value="progres">Progrés</option>
         </select>
       </div>
+      )}
 
       <div className="mt-4">
         {tasks.length === 0 ? (

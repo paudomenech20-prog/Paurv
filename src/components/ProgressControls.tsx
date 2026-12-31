@@ -30,6 +30,13 @@ export const ProgressSlider = ({
   };
 
   const shown = drag ?? value;
+  // el cercle «brilla» cada vegada que el valor canvia
+  const [glow, setGlow] = useState(0);
+  const prevVal = useRef(value);
+  useEffect(() => {
+    if (prevVal.current !== value) setGlow((g) => g + 1);
+    prevVal.current = value;
+  }, [value]);
 
   return (
     <div
@@ -111,8 +118,9 @@ export const ProgressSlider = ({
           'pointer-events-none absolute top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] bg-card shadow-soft transition-transform',
           drag !== null ? 'scale-125' : 'group-focus-visible:scale-110',
           drag === null && 'bar-anim',
+          glow > 0 && drag === null && (glow % 2 ? 'thumb-glow' : 'thumb-glow-b'),
         )}
-        style={{ left: `clamp(12px, ${shown}%, calc(100% - 12px))`, borderColor: color, transitionProperty: drag === null ? 'left, transform' : 'transform' }}
+        style={{ ['--tc' as string]: color, left: `clamp(12px, ${shown}%, calc(100% - 12px))`, borderColor: color, transitionProperty: drag === null ? 'left, transform' : 'transform' }}
       />
       {drag !== null && (
         <div
@@ -139,6 +147,7 @@ export const QuickButtons = ({
   compact?: boolean;
 }) => {
   const [floaters, setFloaters] = useState<{ id: number; text: string; i: number }[]>([]);
+  const [ripples, setRipples] = useState<{ id: number; i: number }[]>([]);
   const steps = [-5, 5, 10, 25];
   const press = (step: number, i: number) => {
     const next = Math.min(100, Math.max(0, value + step));
@@ -147,6 +156,8 @@ export const QuickButtons = ({
     const id = Date.now() + Math.random();
     setFloaters((f) => [...f, { id, text: `${step > 0 ? '+' : '−'}${Math.abs(next - value)}%`, i }]);
     window.setTimeout(() => setFloaters((f) => f.filter((x) => x.id !== id)), 900);
+    setRipples((r) => [...r, { id, i }]);
+    window.setTimeout(() => setRipples((r) => r.filter((x) => x.id !== id)), 600);
   };
   return (
     <div className="flex gap-1.5">
@@ -169,7 +180,14 @@ export const QuickButtons = ({
                 : { background: `color-mix(in srgb, ${color} 26%, var(--card))`, color: `color-mix(in srgb, ${color} 45%, var(--ink))` }
             }
           >
-            {s < 0 ? `−${-s}` : `+${s}`}
+            <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+              {ripples
+                .filter((r) => r.i === i)
+                .map((r) => (
+                  <span key={r.id} className="ripple left-1/2 top-1/2" style={{ opacity: 0.35 }} />
+                ))}
+            </span>
+            <span className="relative">{s < 0 ? `−${-s}` : `+${s}`}</span>
             {floaters
               .filter((f) => f.i === i)
               .map((f) => (
